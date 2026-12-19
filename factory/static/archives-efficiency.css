@@ -1,0 +1,179 @@
+.efficiency-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eff-head-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.eff-scatter-wrap {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px 4px;
+}
+
+.scatter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.scatter-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.scatter-hint {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.scatter-dot {
+  cursor: pointer;
+  transition: fill-opacity 0.12s ease, stroke-width 0.12s ease;
+}
+
+.scatter-dot:hover {
+  fill-opacity: 1;
+  stroke-width: 2.2;
+}
+
+.scatter-legend {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 10px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+
+.scatter-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.scatter-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.eff-scatter-empty {
+  padding: 12px 0;
+  font-size: 11px;
+}
+
+.watts-est {
+  color: var(--muted);
+}
+
+.eff-wrap {
+  overflow-x: auto;
+}
+
+.eff-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.12s ease;
+}
+
+.eff-table th.sortable:hover,
+.eff-table th.sort-active {
+  color: var(--accent);
+}
+
+.sort-arrow {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 9px;
+  opacity: 0.85;
+}
+
+.eff-table tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+.role-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.role-chip.role-coder { border-color: var(--accent); color: var(--accent); }
+.role-chip.role-reviewer { border-color: var(--ok); color: var(--ok); }
+.role-chip.role-lead_dev { border-color: var(--warn); color: var(--warn); }
+
+.scatter-pareto-line {
+  stroke: var(--ok);
+  stroke-width: 1.5;
+  stroke-opacity: 0.72;
+  stroke-dasharray: 4 3;
+}
+
+.scatter-api-ref {
+  stroke: var(--warn);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+  stroke-opacity: 0.85;
+}
+
+.scatter-api-label {
+  fill: var(--warn);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.scatter-api-gap {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-opacity: 0.3;
+  stroke-dasharray: 2 2;
+}
+
+.scatter-line-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  border-top: 2px dashed var(--warn);
+}
+
+.scatter-tip-raw {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.raw-model-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.eff-savings-cell {
+  color: var(--ok);
+  font-weight: 600;
+}

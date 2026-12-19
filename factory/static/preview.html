@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Preview — Scroll & Cauldron</title>
+  <link rel="stylesheet" href="/static/preview.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <strong>LIVE PREVIEW</strong>
+      <span id="entry-pill" class="pill">loading...</span>
+      <span id="adapter-badge" class="pill adapter-pill hidden"></span>
+      <label class="pill proj-label">
+        Project
+        <select id="project-select" class="proj-select"></select>
+      </label>
+      <button id="pick-btn" class="btn" type="button" title="Click any element on the page to comment">🎯 Pick Element</button>
+      <button id="general-comment-btn" class="btn" type="button">💬 Comment</button>
+      <button id="reload-btn" class="btn" type="button">↻ Reload</button>
+      <a href="/#cauldron" class="btn spacer" style="text-decoration:none;">Cauldron ↗</a>
+    </header>
+
+    <div class="stage">
+      <iframe
+        id="preview-frame"
+        title="Live App Preview"
+        allow="microphone; midi; autoplay; clipboard-read; clipboard-write"
+      ></iframe>
+
+      <section id="preview-diagnostic" class="preview-panel diag-panel hidden" role="alert">
+        <div class="panel-head">
+          <span id="diag-adapter-badge" class="pill adapter-pill">web-app-unbuilt</span>
+          <h2 id="diag-heading">Preview Build Required</h2>
+        </div>
+        <p id="diagnostic-error" class="diag-msg"></p>
+        <p class="diag-hint">
+          Configure <code>base: "./"</code> in <code>vite.config.*</code>, run <code>npm run build</code>
+          to generate <code>dist/index.html</code>, then click <strong>↻ Reload</strong>.
+        </p>
+      </section>
+
+      <section id="execution-preview-card" class="preview-panel hidden" aria-live="polite">
+        <div class="panel-head">
+          <span id="exec-adapter-badge" class="pill adapter-pill">python-cli</span>
+          <h2 id="exec-title">Python CLI Execution</h2>
+          <span id="exec-status-pill" class="status-pill status-pending">PENDING</span>
+        </div>
+        <div id="exec-details">
+          <div class="exec-meta">
+            <span id="exec-order-id" class="pill"></span>
+            <span id="exec-stage" class="pill"></span>
+            <span id="exec-verdict-score" class="pill"></span>
+            <span id="exec-updated-at" class="pill"></span>
+          </div>
+          <pre id="exec-output" class="terminal-out"></pre>
+        </div>
+        <div id="exec-empty" class="exec-empty hidden">
+          No Work Order has run yet for this project. Stamp a spec from Scroll or run a Work Order in Cauldron,
+          then click <strong>↻ Reload</strong> to inspect test and gate output.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="comment-popover" class="popover hidden">
+    <div class="pop-head">
+      <span>Feedback Loop</span>
+      <button id="close-pop-btn" class="btn" type="button" style="padding:2px 7px;">×</button>
+    </div>
+    <div id="picked-chip" class="el-chip">General Page Feedback</div>
+    <textarea id="comment-text" placeholder="Describe the tweak or idea (e.g., 'Add a copy button in the bottom right' or 'Let's tighten CLI error handling')..."></textarea>
+    <div class="pop-actions">
+      <button id="quick-fix-btn" class="btn primary" type="button" title="Queue this change directly into Cauldron's per-project serial queue">⚡ Queue Change</button>
+      <button id="brainstorm-btn" class="btn" type="button" title="Opens a fresh Scroll chat in this Project with element context">💬 Brainstorm → Scroll</button>
+    </div>
+    <div id="pop-status" class="status"></div>
+  </div>
+
+  <script type="module" src="/static/preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scroll — Research & Specs</title>
+  <link rel="stylesheet" href="/static/scroll.css" />
+  <link rel="stylesheet" href="/static/scroll-workspace.css" />
+  <link rel="stylesheet" href="/static/scroll-blueprint.css" />
+  <link rel="stylesheet" href="/static/scroll-handoff.css" />
+  <link rel="stylesheet" href="/static/scroll-media.css" />
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <button id="toggle-sidebar-btn" class="btn" type="button" title="Toggle Sidebar">☰</button>
+      <strong>SCROLL</strong>
+      <span id="context-badge" class="pill context-pill" title="Chats · New chat">Chats · New chat</span>
+      <div id="project-header-controls" class="project-header-controls hidden">
+        <button id="project-settings-btn" class="btn project-pill-btn" type="button" title="Edit Project Context, Stack & Libraries">Project Settings ⚙</button>
+        <button id="roadmap-btn" class="btn project-pill-btn" type="button" aria-expanded="false" title="View or manage optional Roadmap milestones">Roadmap (0) ▾</button>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="model-select" class="btn scroll-model" title="Active Scroll model"><option value="local-qwen36-moe-abliterated">local-qwen36-moe-abliterated</option></select>
+      <button id="budget-btn" class="btn budget-wrap" type="button" data-tip="Estimated context window usage — click to set context budget">
+        <span id="budget-label" class="muted">0 / 64k tok</span>
+        <div class="budget-bar"><div id="budget-fill"></div></div>
+      </button>
+      <button id="modifiers-btn" class="btn" type="button">⚙ Modifiers</button>
+      <button id="stats-toggle-btn" class="btn" type="button" data-tip="Toggle detailed context & session stats">Stats ▾</button>
+    </div>
+  </header>
+
+  <section id="stats-drawer" class="stats-drawer panel hidden">
+    <div class="stat" data-tip="Tokens used by active instructions"><span>Instructions</span><strong id="st-inst">0</strong></div>
+    <div class="stat" data-tip="Tokens used by notebook source files"><span>Sources</span><strong id="st-src">0</strong></div>
+    <div class="stat" data-tip="Tokens injected from live RAG + SearXNG hits"><span>Grounding</span><strong id="st-ground">0</strong></div>
+    <div class="stat" data-tip="Tokens used by the current chat history"><span>History</span><strong id="st-hist">0</strong></div>
+    <div class="stat" data-tip="Assistant replies in this chat session"><span>Turns</span><strong id="st-turns">0</strong></div>
+    <div class="stat" data-tip="Average wall-clock response time per reply"><span>Avg Latency</span><strong id="st-lat">0s</strong></div>
+    <div class="stat" data-tip="Average local decode throughput (tokens/sec)"><span>Avg Decode</span><strong id="st-tps">0 t/s</strong></div>
+    <div class="stat" data-tip="Cumulative prompt + completion tokens in this chat"><span>Session Tok</span><strong id="st-tok">0</strong></div>
+    <div class="stat" data-tip="Total RAG + Web grounding hits across this chat"><span>Total Hits</span><strong id="st-hits">0</strong></div>
+  </section>
+
+  <div id="budget-popover" class="popover budget-popover hidden">
+    <div class="setting-group">
+      <div class="setting-head"><span>Context Budget</span><strong id="budget-stop-val">64k</strong></div>
+      <input id="budget-slider" type="range" min="0" max="7" step="1" value="3" aria-label="Context Budget" />
+      <div class="budget-ticks"><span>8k</span><span>64k</span><span>256k</span><span>1M</span></div>
+    </div>
+  </div>
+
+  <div id="modifiers-popover" class="popover hidden">
+    <div class="setting-head">
+      <strong>Modifiers</strong>
+      <button id="mod-reset-btn" class="link-btn" type="button">Reset</button>
+    </div>
+    <div class="setting-group">
+      <div class="setting-head"><span>Temperature</span><strong id="mod-temp-val">0.7</strong></div>
+      <input id="mod-temp" type="range" min="0" max="2" step="0.05" value="0.7" />
+    </div>
+    <div class="setting-group">
+      <div class="setting-head"><span>Thinking Level</span></div>
+      <select id="mod-thinking" class="btn">
+        <option value="default">default</option><option value="off">off</option><option value="low">low</option><option value="high">high</option><option value="xhigh">xhigh</option>
+      </select>
+    </div>
+    <div class="setting-group">
+      <div class="setting-head"><span>Max Output Tokens</span></div>
+      <input id="mod-max-tokens" type="number" min="256" max="32768" step="256" value="8192" />
+    </div>
+    <div class="setting-group">
+      <div class="setting-head"><span>Top-P</span><strong id="mod-top-p-val">0.95</strong></div>
+      <input id="mod-top-p" type="range" min="0.1" max="1" step="0.05" value="0.95" />
+    </div>
+    <div class="setting-group">
+      <div class="setting-head"><span>Repeat Penalty</span><strong id="mod-repeat-penalty-val">1.0</strong></div>
+      <input id="mod-repeat-penalty" type="range" min="1" max="1.5" step="0.05" value="1.0" />
+    </div>
+  </div>
+
+  <main class="workspace">
+    <aside id="sidebar" class="sidebar panel">
+      <div class="sec-head">
+        <button id="sec-toggle-chats" class="sec-toggle" type="button" aria-expanded="true">▾ Chats</button>
+        <button id="new-chat-btn" class="link-btn" type="button" title="New chat">+</button>
+      </div>
+      <div id="chats-list" class="list"></div>
+      <div class="sec-head">
+        <button id="sec-toggle-notebooks" class="sec-toggle" type="button" aria-expanded="true">▾ Notebooks</button>
+        <button id="new-nb-btn" class="link-btn" type="button" title="New notebook">+</button>
+      </div>
+      <div id="nb-list" class="list"></div>
+
+      <div class="sec-head">
+        <button id="sec-toggle-projects" class="sec-toggle" type="button" aria-expanded="true">▾ Projects</button>
+        <button id="new-proj-btn" class="link-btn" type="button" title="New project">+</button>
+      </div>
+      <div id="projects-list" class="list"></div>
+
+      <div id="files-section" class="files-section hidden">
+        <div class="sec-head">
+          <span class="files-head-title">Files <span id="file-count-pill" class="file-count-pill hidden"></span></span>
+          <div class="files-head-actions">
+            <button id="project-reset-btn" class="link-btn reset-btn hidden" type="button" disabled title="Discard uncommitted changes in this project">↺ Reset</button>
+            <a id="scroll-preview-link" class="link-btn hidden" href="/preview" target="_blank" rel="noopener" title="Open Live Preview">Preview ↗</a>
+          </div>
+          <select id="tree-root-select" class="btn small hidden" title="Allowlisted Root">
+            <option value="workspace">workspace</option><option value="ai-datacenter">ai-datacenter</option><option value="notebooks">notebooks</option>
+          </select>
+        </div>
+        <div id="file-reset-toast" class="reset-toast hidden" role="status" aria-live="polite"></div>
+        <div id="file-tree" class="file-tree"></div>
+      </div>
+    </aside>
+
+    <section class="research panel">
+      <div id="chat-feed" class="chat-feed">
+        <div class="empty-hint welcome-card"></div>
+      </div>
+      <div class="composer composer-card">
+        <textarea id="prompt-input" rows="3" placeholder="Message Scroll... (Enter to send, Shift+Enter for newline)"></textarea>
+        <div class="composer-bar">
+          <div class="composer-tools">
+            <label class="toggle-pill" for="web-toggle"><input id="web-toggle" type="checkbox" /><span>Web</span></label>
+            <label class="toggle-pill" for="rag-toggle"><input id="rag-toggle" type="checkbox" /><span>RAG</span></label>
+            <div class="skills-wrap">
+              <button id="skills-btn" class="chip" type="button">Skills ▾</button>
+              <div id="skills-menu" class="skills-menu hidden">
+                <button class="skill-item" type="button" data-skill="/grill" data-tip="Poke holes: list edge cases, hidden risks, and 3 sharp stress-test questions"><strong>/grill</strong><span>Stress-test an idea</span></button>
+                <button class="skill-item" type="button" data-skill="/distill" data-tip="Distill the conversation into crisp, high-signal bullets with zero fluff"><strong>/distill</strong><span>Compress key points</span></button>
+                <button class="skill-item" type="button" data-skill="/pin" data-tip="Extract 1-3 durable facts and save them to long-term RAG memory"><strong>/pin</strong><span>Save to RAG memory</span></button>
+              </div>
+            </div>
+            <span id="stamp-status" class="muted"></span>
+          </div>
+          <div class="composer-actions">
+            <input id="local-file-input" type="file" multiple accept=".md,.txt,.py,.js,.ts,.html,.css,.json,.yaml,.yml,.csv,.log" style="display:none;" />
+            <input id="local-media-input" type="file" multiple accept="image/*,video/*" class="hidden" />
+            <button id="attach-file-btn" class="btn small" type="button" title="Attach local file (.md, .txt, code, etc.)">+ Attach</button>
+            <button id="attach-media-btn" class="btn small" type="button" title="Attach compressed image or short-video keyframes (ephemeral, active turn only)">+ Media</button>
+            <button id="voice-stt-btn" class="btn small hidden" type="button" title="Dictate prompt (STT)">🎙</button>
+            <button id="send-btn" class="btn small primary" type="button">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="nb-modal" class="panel modal">
+    <div class="sec-head" style="margin-bottom:10px;"><span id="nb-modal-title">Notebook Preferences</span><button id="close-nb-modal" class="btn small" type="button">Close</button></div>
+    <div class="modal-section"><label class="sub-label">Preferences (optional)</label><textarea id="modal-inst" rows="4" placeholder="Optional style, audience, or domain notes..."></textarea><button id="modal-save-inst" class="btn small primary" type="button">Save Preferences</button></div>
+    <div class="modal-section"><div class="sub-label">Sources (injected into context)</div><div id="modal-src-list" class="list muted"></div><input id="modal-src-file" type="file" multiple accept=".md,.txt,.py,.js,.ts,.json,.yaml,.yml,.csv,.html,.css" class="hidden" /><button id="modal-add-src" class="btn small" type="button">+ Add Source File(s)</button></div>
+    <div id="modal-promote-wrap" class="modal-section modal-promote"><div class="sub-label">Upgrade to Project</div><div class="muted">Initialize a Git repo in ~/projects/ to enable Files, @mentions, and Preview.</div><button id="modal-promote-btn" class="btn small" type="button">Promote to Project</button></div>
+  </dialog>
+
+  <dialog id="move-chat-modal" class="panel modal">
+    <div class="sec-head" style="margin-bottom:10px;"><span id="move-modal-title">Move Chat</span><button id="cancel-move-btn" class="btn small" type="button">Cancel</button></div>
+    <div class="modal-section"><label class="sub-label" for="move-chat-select">Destination</label><select id="move-chat-select" class="btn"></select></div>
+    <div class="modal-actions"><button id="confirm-move-btn" class="btn small primary" type="button">Move</button></div>
+  </dialog>
+
+  <div id="roadmap-popover" class="popover roadmap-popover hidden"></div>
+  <dialog id="project-settings-modal" class="panel modal bp-settings-modal"></dialog>
+  <div id="scroll-toast" class="scroll-toast hidden" role="status" aria-live="polite"><span id="scroll-toast-text"></span><button id="scroll-toast-close" class="link-btn" type="button" title="Dismiss">×</button></div>
+
+  <dialog id="file-preview-dialog" class="panel modal modal-wide">
+    <div class="sec-head" style="margin-bottom:8px;">
+      <span id="preview-title">File Preview</span>
+      <div class="preview-head-actions">
+        <div id="preview-mode-toggle" class="preview-mode-toggle" role="group" aria-label="Preview view mode">
+          <button id="preview-mode-diff" class="mode-tab" type="button" aria-pressed="false">Diff</button>
+          <button id="preview-mode-full" class="mode-tab active" type="button" aria-pressed="true">Full File</button>
+        </div>
+        <button id="preview-attach-btn" class="btn small primary" type="button">Attach to Chat</button>
+        <button id="close-preview-btn" class="btn small" type="button">Close</button>
+      </div>
+    </div>
+    <pre id="preview-body" class="log-box"></pre>
+  </dialog>
+  <script type="module" src="/static/scroll.js"></script>
+</body>
+</html>

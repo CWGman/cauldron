@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scroll & Cauldron — AI Datacenter</title>
+  <link rel="stylesheet" href="/static/shell-logo.css" />
+  <link rel="stylesheet" href="/static/shell-connections.css" />
+  <style>
+    :root { --bg: #121524; --bar: #0f1738; --border: #3a4a7a; --muted: #9eb0db; --text: #f6f8ff; --tab-bg: #1d2b64; --accent: #ffd166; }
+    [data-theme="light"] { --bg: #f5f5f3; --bar: #eceae4; --border: #cbc7be; --muted: #5c5349; --text: #1c1b18; --tab-bg: #ffffff; --accent: #b85d00; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+    .shell { display: flex; flex-direction: column; height: 100vh; }
+    .tabbar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bar); border-bottom: 1px solid var(--border); }
+    .tab { background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; }
+    .tab:hover { color: var(--text); border-color: var(--border); }
+    .tab.active { background: var(--tab-bg); color: var(--accent); border-color: var(--accent); }
+    .frames { flex: 1; position: relative; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+    iframe.active { display: block; }
+    .shell-hud { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .shell-pill { font-size: 11px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); background: var(--tab-bg); white-space: nowrap; }
+    .hidden { display: none !important; }
+    .shell-pill.worker-active { color: #22c55e; border-color: #22c55e; font-weight: 700; }
+    [data-theme="light"] .shell-pill.worker-active { color: #15803d; border-color: #15803d; }
+    .shell-pill.model-switching { color: #eab308; border-color: #eab308; font-weight: 700; }
+    [data-theme="light"] .shell-pill.model-switching { color: #a16207; border-color: #a16207; }
+    .status-online { color: #22c55e; font-weight: 700; }
+    .status-working { color: #eab308; font-weight: 700; }
+    .status-offline { color: #ef4444; font-weight: 700; }
+    [data-theme="light"] .status-online { color: #15803d; }
+    [data-theme="light"] .status-working { color: #a16207; }
+    [data-theme="light"] .status-offline { color: #b91c1c; }
+    .btn { background: var(--tab-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { border-color: var(--accent); color: var(--accent); }
+    #hero-loop-btn.is-paused {
+      background: #ff4d00;
+      border-color: #ff4d00;
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 10px rgba(255, 77, 0, 0.72), 0 0 20px rgba(255, 77, 0, 0.38);
+      animation: cauldron-pause-pulse 1.8s ease-in-out infinite;
+    }
+    #hero-loop-btn.is-paused:hover { background: #ff5e1a; border-color: #ff8a4c; color: #ffffff; }
+    @keyframes cauldron-pause-pulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 77, 0, 0.65), 0 0 16px rgba(255, 77, 0, 0.32); }
+      50% { box-shadow: 0 0 14px rgba(255, 77, 0, 0.95), 0 0 26px rgba(255, 77, 0, 0.55); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="tabbar">
+      <button class="tab active" data-tab="scroll" type="button">SCROLL</button>
+      <div class="cauldron-tab-group">
+        <button class="tab" data-tab="cauldron" type="button">CAULDRON</button>
+        <div id="cauldron-brand-mark" class="cauldron-brand-mark" aria-hidden="true" title="Cauldron (idle)">
+          <span class="cauldron-glow"></span>
+          <img
+            class="cauldron-logo-img"
+            src="/static/cauldron-logo.png"
+            alt=""
+            width="28"
+            height="28"
+            onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="cauldron-logo-fallback hidden" viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges">
+            <rect x="4" y="4" width="8" height="1" fill="#5c6d94" />
+            <rect x="3" y="5" width="10" height="1" fill="#2e374d" />
+            <rect x="5" y="4" width="2" height="1" fill="#ffd166" />
+            <rect x="9" y="4" width="2" height="1" fill="#4ade80" />
+            <rect x="1" y="6" width="2" height="1" fill="#252c3f" />
+            <rect x="1" y="7" width="1" height="2" fill="#252c3f" />
+            <rect x="13" y="6" width="2" height="1" fill="#252c3f" />
+            <rect x="14" y="7" width="1" height="2" fill="#252c3f" />
+            <rect x="3" y="6" width="10" height="5" fill="#1a1f2e" />
+            <rect x="4" y="11" width="8" height="1" fill="#2a1c22" />
+            <rect x="4" y="7" width="2" height="2" fill="#4c5a7d" />
+            <rect x="5" y="12" width="6" height="1" fill="#ff6b00" />
+            <rect x="7" y="12" width="2" height="1" fill="#ffd166" />
+            <rect x="3" y="13" width="4" height="1" fill="#5c3317" />
+            <rect x="9" y="13" width="4" height="1" fill="#5c3317" />
+            <rect x="6" y="13" width="4" height="1" fill="#ff6b00" />
+          </svg>
+          <span class="cauldron-sparks">
+            <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+          </span>
+          <span class="cauldron-smoke">
+            <i class="wisp w1"></i><i class="wisp w2"></i><i class="wisp w3"></i>
+          </span>
+        </div>
+      </div>
+      <button class="tab" data-tab="archives" type="button">ARCHIVES</button>
+      <div class="shell-hud">
+        <span id="shell-bodybox-badge" class="shell-pill" title="Inference node health status">node: checking</span>
+        <span id="shell-worker-badge" class="shell-pill" title="Active worker and target currently using the rig">Worker: N/A</span>
+        <button id="hero-loop-btn" class="btn" type="button" title="Global kill-switch & pause toggle across Scroll, Lead Dev, Coder, and Reviewer">Pause: OFF</button>
+        <span id="active-model-pill" class="shell-pill hidden" title="Active / switching inference model">Model: Switching models...</span>
+        <span id="shell-gpu-badge" class="shell-pill" title="Live cluster GPUs: VRAM · Max Util · Total Power · Peak Temp">GPU: --</span>
+        <button id="connections-btn" class="btn icon-btn" type="button" title="Connections &amp; Model Providers" aria-label="Connections">⚙</button>
+        <button id="shell-theme-btn" class="btn icon-btn" type="button" title="Switch to Light theme" aria-label="Toggle theme">☀</button>
+      </div>
+    </nav>
+    <div class="frames">
+      <iframe id="frame-scroll" class="active" src="/scroll" title="Scroll"></iframe>
+      <iframe id="frame-cauldron" src="/cauldron" title="Cauldron"></iframe>
+      <iframe id="frame-archives" src="/archives" title="Archives"></iframe>
+    </div>
+  </div>
+  <dialog id="connections-dialog" class="conn-dialog" aria-labelledby="conn-dialog-title">
+    <div class="conn-head">
+      <h2 id="conn-dialog-title">⚙ Connections &amp; Model Providers</h2>
+      <button id="conn-close-btn" class="btn" type="button">Close</button>
+    </div>
+    <section class="conn-section">
+      <div class="conn-section-head">
+        <span class="conn-label">Local Endpoint (OpenAI-Compatible / LiteLLM)</span>
+      </div>
+      <div class="conn-grid">
+        <label class="conn-field">
+          <span>Base URL</span>
+          <input id="conn-local-url" class="conn-input" type="text" placeholder="http://127.0.0.1:4000/v1" />
+        </label>
+        <label class="conn-field">
+          <span>API Key (optional)</span>
+          <input id="conn-local-key" class="conn-input" type="text" autocomplete="off" placeholder="Optional API key (or env default)" />
+        </label>
+      </div>
+    </section>
+    <section class="conn-section">
+      <div class="conn-section-head">
+        <span class="conn-label">Cloud Providers</span>
+        <div id="conn-presets" class="conn-presets"></div>
+      </div>
+      <div class="conn-hint">One-click free cloud reviewer presets — paste your own API key or PAT and save.</div>
+      <div id="conn-cloud-list" class="conn-cloud-list"></div>
+    </section>
+    <div class="conn-footer">
+      <span id="conn-status" class="conn-status" role="status" aria-live="polite"></span>
+      <div class="conn-footer-actions">
+        <button id="conn-refresh-btn" class="btn" type="button">Refresh Models</button>
+        <button id="conn-save-btn" class="btn primary" type="button">Save</button>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="/static/shell.js"></script>
+</body>
+</html>

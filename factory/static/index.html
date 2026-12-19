@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cauldron — Software Factory</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style-cards.css" />
+  <link rel="stylesheet" href="/static/style-dock.css" />
+  <link rel="stylesheet" href="/static/style-cauldron-actor.css" />
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <strong>CAULDRON</strong>
+      <select id="project-filter" class="btn" title="Filter Work Orders by Project"><option value="">All Projects</option></select>
+      <span id="branch-badge" class="pill hidden" title="Active Git branch in workspace repo (Coder runs on disposable wo/<id> branches)">branch: main</span>
+    </div>
+    <div class="controls">
+      <a id="preview-app-btn" class="btn hidden" href="/preview" target="_blank" rel="noopener" style="text-decoration:none;">Preview App ↗</a>
+      <button id="auto-save-btn" class="btn active" type="button" title="Automatically merge approved Work Orders into main">Auto-Merge: ON</button>
+    </div>
+  </header>
+  <div id="gates-popover" class="popover hidden">
+    <div class="sub-label" style="margin:0 0 6px;">Coder Safety Gates</div>
+    <label class="gate-row"><input id="gate-writes" type="checkbox" checked /> Confirm File Writes</label>
+    <label class="gate-row"><input id="gate-shell" type="checkbox" checked /> Confirm Shell Commands</label>
+    <label class="gate-row"><input id="gate-scope" type="checkbox" checked /> Block Out-of-Scope Files</label>
+  </div>
+  <main class="columns">
+    <section class="worker-col panel">
+      <div class="col-head">
+        <div class="col-head-left"><h2>Lead Dev</h2><select id="model-lead-dev" class="btn role-model" data-role="lead_dev" title="Active Lead Dev model"><option value="">loading...</option></select><button id="failover-btn-lead-dev" class="btn failover-pill" data-role="lead_dev" type="button" title="Configure Lead Dev failover chain">↳</button></div>
+        <span id="lead-count" class="muted">0 orders</span>
+      </div>
+      <div class="stats-bar cols-4">
+        <div class="stat" data-tip="Files targeted in the Work Order plan"><span>Planned</span><strong id="ld-planned">0</strong></div>
+        <div class="stat" data-tip="Unplanned files edited outside target_files"><span>Drift</span><strong id="ld-drift">0</strong></div>
+        <div class="stat" data-tip="Clarifying Q&A rounds before slicing"><span>Clarify</span><strong id="ld-clarify">0</strong></div>
+        <div class="stat" data-tip="Private SearXNG lookups during planning"><span>Searches</span><strong id="ld-searches">0</strong></div>
+      </div>
+      <div id="slicing-label" class="sub-label hidden">Actively Slicing</div>
+      <div id="col-slicing" class="card-list hidden"></div>
+      <div class="sub-label">Drafts</div>
+      <div id="col-draft" class="card-list"></div>
+      <div class="sub-label">Queued (Ready for Coder)</div>
+      <div id="col-queue" class="card-list"></div>
+    </section>
+    <section class="worker-col panel">
+      <div class="col-head">
+        <div class="col-head-left"><h2>Coder</h2><select id="model-coder" class="btn role-model" data-role="coder" title="Active Coder model"><option value="">loading...</option></select><button id="failover-btn-coder" class="btn failover-pill" data-role="coder" type="button" title="Configure Coder failover chain">↳</button></div>
+        <div class="col-head-right"><span id="selected-order-label" class="inspect-badge hidden"></span><button id="clear-inspect-btn" class="wo-act hidden" type="button" title="Clear inspected order and reset panels to Idle">× Clear</button></div>
+      </div>
+      <div id="col-in-progress" class="card-list"></div>
+      <div class="stats-bar cols-5">
+        <div class="stat" data-tip="Coder execution turns on this Work Order"><span>Loops</span><strong id="stat-loops">0</strong></div>
+        <div class="stat" data-tip="Total prompt + completion tokens used"><span>Tokens</span><strong id="stat-tokens">0</strong></div>
+        <div class="stat" data-tip="Gated SearXNG error lookups by Coder"><span>Searches</span><strong id="stat-searches">0</strong></div>
+        <div class="stat" data-tip="Failed ruff + pytest gate retries"><span>Retries</span><strong id="stat-retries">0</strong></div>
+        <div class="stat" data-tip="Wall-clock duration for this Work Order"><span>Time</span><strong id="stat-time">0s</strong></div>
+      </div>
+      <div class="sub-label">Reasoning Output</div>
+      <pre id="reasoning-log" class="log-box">Waiting for active Work Order or card selection...</pre>
+    </section>
+    <section class="worker-col panel">
+      <div class="col-head">
+        <div class="col-head-left"><h2>Reviewer</h2><select id="model-reviewer" class="btn role-model" data-role="reviewer" title="Active Reviewer model"><option value="">loading...</option></select><button id="failover-btn-reviewer" class="btn failover-pill" data-role="reviewer" type="button" title="Configure Reviewer failover chain">↳</button></div>
+        <span id="rev-count" class="muted">0 orders</span>
+      </div>
+      <div class="stats-bar cols-4">
+        <div class="stat" data-tip="Latest stateless Reviewer verdict (APPROVE/REJECT)"><span>Verdict</span><strong id="rv-verdict">—</strong></div>
+        <div class="stat" data-tip="Reviewer quality score out of 100"><span>Score</span><strong id="rv-score">—</strong></div>
+        <div class="stat" data-tip="Blocking issues flagged in the diff"><span>Issues</span><strong id="rv-issues">0</strong></div>
+        <div class="stat" data-tip="Reviewer response latency in seconds"><span>Latency</span><strong id="rv-latency">0s</strong></div>
+      </div>
+      <div class="sub-label">In Review</div>
+      <div id="col-review" class="card-list"></div>
+      <div class="sub-label">Complete</div>
+      <div id="col-complete" class="card-list"></div>
+      <div class="sub-label">Failed</div>
+      <div id="col-failed" class="card-list"></div>
+    </section>
+  </main>
+  <section class="cauldron-dock panel">
+    <div class="dock-labels">
+      <span style="left:16.66%">Lead Dev</span>
+      <span style="left:33.33%">Brewing</span>
+      <span style="left:50%">Coder</span>
+      <span style="left:66.66%">Brewing</span>
+      <span style="left:83.33%">Reviewer</span>
+    </div>
+    <div class="cauldron-track">
+      <div id="cauldron-actor" class="cauldron-actor" style="left: 16.66%;">
+        <div id="ingredient-orb" class="ingredient"></div>
+        <div class="cauldron-dock-stage" title="Cauldron">
+          <span class="cauldron-dock-glow" aria-hidden="true"></span>
+          <img class="cauldron-dock-img" src="/static/cauldron-logo.png" alt="Cauldron" width="42" height="42" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="cauldron-dock-fallback hidden" viewBox="0 0 16 16" width="42" height="42" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="4" y="4" width="8" height="1" fill="#5c6d94" /><rect x="3" y="5" width="10" height="1" fill="#2e374d" /><rect x="5" y="4" width="2" height="1" fill="#ffd166" /><rect x="9" y="4" width="2" height="1" fill="#4ade80" />
+            <rect x="1" y="6" width="2" height="1" fill="#252c3f" /><rect x="1" y="7" width="1" height="2" fill="#252c3f" /><rect x="13" y="6" width="2" height="1" fill="#252c3f" /><rect x="14" y="7" width="1" height="2" fill="#252c3f" />
+            <rect x="3" y="6" width="10" height="5" fill="#1a1f2e" /><rect x="4" y="11" width="8" height="1" fill="#2a1c22" /><rect x="4" y="7" width="2" height="2" fill="#4c5a7d" />
+            <rect x="5" y="12" width="6" height="1" fill="#ff6b00" /><rect x="7" y="12" width="2" height="1" fill="#ffd166" /><rect x="3" y="13" width="4" height="1" fill="#5c3317" /><rect x="9" y="13" width="4" height="1" fill="#5c3317" /><rect x="6" y="13" width="4" height="1" fill="#ff6b00" />
+          </svg>
+          <span class="cauldron-dock-flames" aria-hidden="true"><i class="flame f1"></i><i class="flame f2"></i><i class="flame f3"></i><i class="flame f4"></i></span>
+          <span class="cauldron-dock-steam" aria-hidden="true"><i class="steam st1"></i><i class="steam st2"></i><i class="steam st3"></i></span>
+        </div>
+        <div id="cauldron-status" class="cauldron-status">Idle</div>
+      </div>
+    </div>
+  </section>
+  <section class="overall-strip panel" aria-label="Overall Telemetry Summary">
+    <div class="overall-strip-items">
+      <span class="overall-strip-title">Telemetry</span>
+      <span class="strip-metric" title="Total Work Orders with saved telemetry">Runs <strong id="ov-runs">0</strong></span>
+      <span class="strip-dot" aria-hidden="true">·</span>
+      <span class="strip-metric" title="% of runs approved on turn 1 with 0 retries">First-Pass <strong id="ov-first-pass">0%</strong></span>
+      <span class="strip-dot" aria-hidden="true">·</span>
+      <span class="strip-metric" title="Mean Reviewer score (0-100) across runs">Avg Score <strong id="ov-score">0</strong></span>
+      <span class="strip-dot" aria-hidden="true">·</span>
+      <span class="strip-metric" title="How closely Coder stayed inside planned files">Plan Adh. <strong id="ov-adherence">0%</strong></span>
+      <span class="strip-dot" aria-hidden="true">·</span>
+      <span class="strip-metric" title="Cumulative prompt + completion tokens">Tokens <strong id="ov-tokens">0</strong></span>
+    </div>
+    <button id="open-archives-btn" class="btn btn-sm" type="button" title="Open full analytics and charts in Archives">Open Archives →</button>
+  </section>
+<section id="saved-panel" class="panel saved-panel">
+  <div class="col-head" style="margin-bottom:6px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <h3 style="margin:0;">Merged History</h3>
+      <span id="saved-count" class="muted">0 merges</span>
+    </div>
+    <button id="saved-toggle-btn" class="link-btn" type="button" title="Collapse or expand merged history">Hide ▴</button>
+  </div>
+  <div id="saved-body">
+    <div class="saved-toolbar"><input id="saved-search" class="saved-search" type="search" placeholder="Search title, ID, project, or commit SHA..." aria-label="Search merged history" /></div>
+    <table class="saved-table">
+      <thead><tr><th style="width:28px;"></th><th class="saved-sort" data-sort="title" role="button" tabindex="0">Work Order <span class="sort-ind"></span></th><th class="saved-sort" data-sort="project" role="button" tabindex="0">Project <span class="sort-ind"></span></th><th class="saved-sort active-sort" data-sort="saved" role="button" tabindex="0" aria-sort="descending">Commit <span class="sort-ind">▼</span></th><th class="saved-sort" data-sort="tokens" role="button" tabindex="0">Tokens <span class="sort-ind"></span></th><th style="text-align:right;">Actions</th></tr></thead>
+      <tbody id="saved-tbody"><tr><td colspan="6" class="muted">No merged Work Orders yet. Click "Merge to main" on a Complete card to merge it here.</td></tr></tbody>
+    </table>
+    <div id="saved-pager" class="saved-pager hidden"></div>
+  </div>
+</section>
+<details id="trash-panel" class="panel trash-panel">
+  <summary id="trash-summary" class="trash-summary">Trash (0)</summary>
+  <div id="trash-body" class="trash-body">
+    <table class="saved-table trash-table">
+      <thead><tr><th>Work Order</th><th>Project</th><th>Deleted</th><th style="text-align:right;">Actions</th></tr></thead>
+      <tbody id="trash-tbody"><tr><td colspan="4" class="muted">Trash is empty.</td></tr></tbody>
+    </table>
+  </div>
+</details>
+  <dialog id="stats-dialog" class="panel modal modal-wide">
+    <div class="col-head">
+      <h3 id="dialog-title">Work Order Result</h3>
+      <div class="dialog-actions">
+        <a id="dialog-preview-btn" class="btn hidden" href="/preview" target="_blank" rel="noopener" style="text-decoration:none;">Preview App ↗</a>
+        <button id="merge-order-btn" class="btn btn-merge hidden" type="button">Merge to main</button>
+        <button id="close-dialog-btn" class="btn" type="button">Close</button>
+      </div>
+    </div>
+    <div class="dialog-tabs">
+      <button id="tab-review-btn" class="btn active" type="button">Result & Diff</button>
+      <button id="tab-reasoning-btn" class="btn" type="button">Reasoning</button>
+      <button id="tab-raw-btn" class="btn" type="button">Raw Telemetry</button>
+      <button id="tab-spec-btn" class="btn" type="button">Spec / Input</button>
+    </div>
+    <div id="dialog-review-pane" class="review-pane">
+      <div id="review-meta" class="review-meta"></div>
+      <div class="sub-label">Changed Files</div>
+      <div id="review-files" class="review-files"></div>
+      <div class="sub-label">Git Diff</div>
+      <div id="review-diff" class="diff-box"></div>
+    </div>
+    <pre id="dialog-reasoning-body" class="log-box modal-log-box hidden"></pre>
+    <pre id="dialog-body" class="log-box hidden"></pre>
+    <pre id="dialog-spec-body" class="log-box hidden"></pre>
+  </dialog>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

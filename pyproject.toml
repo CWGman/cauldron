@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cauldron-factory"
+version = "0.1.0"
+description = "Local-first AI software factory with Scroll planning, sandboxed OpenCode coding, and stateless review gates."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "playwright>=1.48",
+]
+
+[project.scripts]
+cauldron = "factory.ui:main"
+
+[tool.setuptools.packages.find]
+include = ["factory*"]
+exclude = ["factory.tests*"]
+
+[tool.setuptools.package-data]
+factory = [
+    "static/**/*",
+    "sandbox/Dockerfile",
+]
+
+[tool.ruff.lint]
+extend-select = ["C901", "I"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10

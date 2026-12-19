@@ -1,0 +1,49 @@
+/* Checkpoint Saved handoff cards inside Scroll's chat feed. */
+
+.handoff-card {
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--panel));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.handoff-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.handoff-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.handoff-preview-btn {
+  margin-left: auto;
+  text-decoration: none;
+}
+.handoff-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.handoff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.handoff-chip.primary {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}

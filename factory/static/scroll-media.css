@@ -1,0 +1,52 @@
+/* Ephemeral multimodal media chips, durable media_note badges, and capability-gated voice controls */
+
+.pending-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 2px;
+}
+
+.media-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.media-chip:hover {
+  border-color: var(--accent);
+}
+
+.media-thumb {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.media-note-badge {
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px dashed var(--border);
+}
+
+#voice-stt-btn.recording {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.tts-play-btn {
+  font-size: 11px;
+}

@@ -1,0 +1,15 @@
+# Runtime data & local secrets
+notebooks/
+work_orders/
+.env
+
+# OS artifacts
+.DS_Store
+._*
+
+# Python / tooling caches
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Archives — Cauldron Analytics</title>
+  <link rel="stylesheet" href="/static/archives.css" />
+  <link rel="stylesheet" href="/static/archives-tree.css" />
+  <link rel="stylesheet" href="/static/archives-efficiency.css" />
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <strong>ARCHIVES</strong>
+      <span id="archives-count-pill" class="pill">0 shipped</span>
+    </div>
+    <div class="controls">
+      <button id="archives-refresh-btn" class="btn" type="button" title="Reload archived Work Orders">Refresh</button>
+    </div>
+  </header>
+
+  <section class="panel kpi-strip" aria-label="Archives KPI Summary">
+    <div class="stat" title="Average execution duration per slice">
+      <span>Avg Slice Time</span>
+      <strong id="kpi-avg-slice">—</strong>
+    </div>
+    <div class="stat" title="Average execution duration per Work Order">
+      <span>Avg WO Time</span>
+      <strong id="kpi-avg-wo">—</strong>
+    </div>
+    <div class="stat" title="Average cumulative execution time per project">
+      <span>Avg Project Time</span>
+      <strong id="kpi-avg-project">—</strong>
+    </div>
+    <div class="stat" title="Percentage of Work Orders approved cleanly on the first pass">
+      <span>First-Pass Clean %</span>
+      <div class="kpi-inline">
+        <strong id="kpi-first-pass">0%</strong>
+        <span id="kpi-first-pass-spark" class="sparkline-wrap" aria-label="Daily first-pass trend"></span>
+      </div>
+    </div>
+    <div class="stat" title="Percentage of Work Orders where automated gates caught issues">
+      <span>Gate Catch Rate %</span>
+      <strong id="kpi-gate-catch">0%</strong>
+    </div>
+    <div class="stat kpi-cost-card" title="Estimated local GPU electricity cost based on avg_watts and duration">
+      <span>Est. Electricity Cost</span>
+      <strong id="kpi-est-cost" data-kwh="0">$0.00</strong>
+      <label class="kwh-edit" title="Electricity rate ($/kWh), saved automatically">
+        <input id="kwh-rate-input" type="number" step="0.001" min="0" value="0.149" aria-label="Electricity rate in dollars per kWh" />
+        <span>$/kWh</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="analytics-grid" aria-label="Archives Telemetry Analytics">
+    <div class="panel chart-panel">
+      <div class="sub-head">
+        <h2>Daily Token Spend</h2>
+        <div class="seg-group" role="group" aria-label="Stack daily token spend by">
+          <span class="seg-label">Stack by:</span>
+          <button id="stack-by-model" class="seg-btn active" data-stack="model" type="button">Model</button>
+          <button id="stack-by-role" class="seg-btn" data-stack="role" type="button">Role</button>
+        </div>
+      </div>
+      <div id="daily-chart-wrap" class="chart-wrap">
+        <div id="daily-tokens-chart" class="svg-host"></div>
+        <div id="daily-chart-legend" class="chart-legend"></div>
+        <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+      </div>
+    </div>
+
+    <div class="panel leader-panel">
+      <div class="sub-head">
+        <h2>Role Model Leaderboard</h2>
+        <div class="seg-group" role="group" aria-label="Filter leaderboard by worker role">
+          <button class="seg-btn role-pill active" data-role="coder" type="button">Coder</button>
+          <button class="seg-btn role-pill" data-role="lead_dev" type="button">Lead Dev</button>
+          <button class="seg-btn role-pill" data-role="reviewer" type="button">Reviewer</button>
+        </div>
+      </div>
+      <div class="leader-wrap">
+        <table id="leaderboard-table" class="leader-table">
+          <thead id="leaderboard-thead"></thead>
+          <tbody id="leaderboard-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="efficiency-report-panel" class="panel efficiency-panel" aria-label="Model Efficiency and Power Cost Report">
+    <div class="sub-head">
+      <div class="eff-head-meta">
+        <h2>Model Efficiency, Tokens &amp; Power Cost</h2>
+        <span id="eff-rate-pill" class="pill">$0.149/kWh</span>
+      </div>
+      <div class="seg-group" role="group" aria-label="Group model efficiency report">
+        <button id="eff-view-role" class="seg-btn eff-view-btn active" data-eff-view="by_model_role" type="button">By Model &amp; Role</button>
+        <button id="eff-view-model" class="seg-btn eff-view-btn" data-eff-view="by_model" type="button">By Model</button>
+      </div>
+    </div>
+    <div id="efficiency-scatter-wrap" class="eff-scatter-wrap" aria-label="Efficiency Frontier Scatter Plot">
+      <div id="efficiency-scatter-chart" class="svg-host"></div>
+      <div id="efficiency-scatter-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+    </div>
+    <div class="eff-wrap">
+      <table id="efficiency-table" class="leader-table eff-table">
+        <thead id="efficiency-thead"></thead>
+        <tbody id="efficiency-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel filter-bar" aria-label="Archive Filters">
+    <select id="filter-project" class="btn" aria-label="Filter by project">
+      <option value="">All Projects</option>
+    </select>
+    <select id="filter-model" class="btn" aria-label="Filter by model">
+      <option value="">All Models</option>
+    </select>
+    <input
+      id="filter-search"
+      class="search-input"
+      type="search"
+      placeholder="Search title, ID, project, model, or commit SHA..."
+      aria-label="Search archived Work Orders"
+    />
+    <a
+      id="export-jsonl-btn"
+      class="btn primary"
+      href="/api/archives/export"
+      download="cauldron-trajectories.jsonl"
+      title="Download redacted trajectory metadata and turn summaries as JSONL"
+    >Export JSONL</a>
+  </section>
+
+  <main class="panel tree-panel" aria-label="Archived Projects Tree">
+    <div id="archives-tree" class="archives-tree">
+      <div class="empty-cell">Loading archived Work Orders...</div>
+    </div>
+  </main>
+
+  <dialog id="archives-inspect-dialog" class="inspect-dialog" aria-labelledby="inspect-title">
+    <div class="inspect-head">
+      <div class="inspect-title-wrap">
+        <h3 id="inspect-title">Work Order Details</h3>
+        <span id="inspect-project-pill" class="pill"></span>
+      </div>
+      <button id="inspect-close-btn" class="btn" type="button">Close</button>
+    </div>
+    <div id="inspect-meta-pills" class="inspect-pills"></div>
+    <div class="inspect-tabs" role="tablist">
+      <button class="seg-btn active" data-tab="overview" type="button">Overview &amp; Spec</button>
+      <button class="seg-btn" data-tab="slices" type="button">Slices</button>
+      <button class="seg-btn" data-tab="logs" type="button">Turn Log</button>
+      <button class="seg-btn" data-tab="raw" type="button">Telemetry</button>
+    </div>
+    <div class="inspect-body">
+      <div id="inspect-pane-overview" class="inspect-pane"></div>
+      <div id="inspect-pane-slices" class="inspect-pane hidden"></div>
+      <div id="inspect-pane-logs" class="inspect-pane hidden"></div>
+      <pre id="inspect-pane-raw" class="inspect-pane inspect-pre hidden"></pre>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/archives.js"></script>
+</body>
+</html>
