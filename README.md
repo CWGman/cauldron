@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/4f92878e-c48b-43cb-aa7d-c974d67c9755
 
 ![Cauldron Archives Telemetry](https://github.com/user-attachments/assets/4b836d30-c39f-40db-a65c-1fb39371f355)
 
-> *Telemetry highlighting potential 3.1x savings having AI code workloads performed on local hardware.*
+> *Telemetry highlighting potential savings of having coding workflows performed on local hardware using open source models Vs. Average API token costs.*
 
 **Local-first, deterministic AI coding workbench with Scroll planning, sandboxed coding, and stateless review gates.**
 
