@@ -1,5 +1,15 @@
 # Cauldron
 
+## 60-Second Demo
+
+https://github.com/user-attachments/assets/4f92878e-c48b-43cb-aa7d-c974d67c9755
+
+> *End-to-end local run on Rig Arena: plain-English click-to-comment request → local Lead Dev slicing → sandboxed local Coder + automated tests → automated Review & Auto-Merge → live feature + audited power/cost telemetry.*
+
+![Cauldron Archives Telemetry](https://github.com/user-attachments/assets/4b836d30-c39f-40db-a65c-1fb39371f355)
+
+> *Telemetry highlighting potential 3.1x savings having AI code workloads performed on local hardware.*
+
 **Local-first, deterministic AI coding workbench with Scroll planning, sandboxed coding, and stateless review gates.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
